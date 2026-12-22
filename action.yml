@@ -62,7 +62,8 @@ inputs:
   budget-usd:
     description: >-
       The run's budget in USD. For stage read, the cap the claude-code-action step gave Claude
-      Code as --max-budget-usd in its claude_args.
+      Code as --max-budget-usd in its claude_args. Leave it empty with codex-home: codex-action
+      takes no cap, and the read stage refuses one.
     default: ""
   execution-file:
     description: For stage read, the execution_file output of the claude-code-action step.
@@ -89,7 +90,9 @@ inputs:
     description: The provider key. It reaches the agent's step and no other.
     default: ""
   billing-account:
-    description: The value of BillingAccountId on every row.
+    description: >-
+      The value of BillingAccountId on every row. A row of an infrastructure file that states
+      its own keeps it.
     default: ""
   credential:
     description: The value of SubAccountId on every row. The id of the key, workspace or project, never the key.
@@ -112,9 +115,10 @@ inputs:
   platform-url:
     description: >-
       For stages ingest and report, Costroid Platform's https origin, such as
-      https://app.costroid.com. Stage ingest sends the rows there, and stage report points the
-      comment's account link at it. Empty sends nothing there. docs/export.md says how to connect
-      a repository.
+      https://app.costroid.com. Stage ingest sends the rows there. Stage report points the
+      comment's account link at it and, with platform-token, asks it which savings opportunities
+      name a resource the plan changes. Empty sends nothing there. docs/export.md says how to
+      connect a repository.
     default: ""
   installation-id:
     description: >-
@@ -124,8 +128,10 @@ inputs:
     default: ""
   platform-token:
     description: >-
-      For stage ingest with platform-url, an integration token from a secret, with the rows:write
-      and identity:read scopes. It reaches the ingest step and no other.
+      With platform-url, an integration token from a secret. Stage ingest needs one with the
+      rows:write and identity:read scopes, and stage report one with opportunities:read alone,
+      where the job estimates the cost of a plan. It reaches the steps of those two stages and no
+      other, so never the agent. docs/infrastructure.md says what the report asks.
     default: ""
   post-review:
     description: >-
@@ -145,22 +151,54 @@ inputs:
     default: "false"
   infrastructure-file:
     description: >-
-      For stages run, read and all, a FOCUS cost file, as CSV, that an earlier step of the job
-      wrote: the workflow's own estimate of the change's infrastructure. Its rows join the agent's
-      before the rows are kept, with the basis estimate, and the comment states them apart from the
-      agent's figure. Empty reads none. docs/infrastructure.md describes the file.
+      For stages run, read and all, a file that an earlier step of the job wrote: the workflow's
+      own estimate of the change's infrastructure, in the format infrastructure-format names. Its
+      rows join the agent's before the rows are kept, with the basis estimate, and the comment
+      states them apart from the agent's figure. Empty reads none. docs/infrastructure.md
+      describes the file.
+    default: ""
+  infrastructure-format:
+    description: >-
+      What infrastructure-file holds: focus, a FOCUS cost file, or hcp-terraform, an HCP
+      Terraform cost estimate an earlier step saved from GET /cost-estimates/:id.
+    default: focus
+  infrastructure-currency:
+    description: >-
+      With infrastructure-format hcp-terraform, the ISO 4217 code of the estimate's amounts, such
+      as USD. HCP Terraform states none, so it is required there, and the comment says the
+      workflow stated it.
     default: ""
   infrastructure-source:
     description: >-
       What the estimate came from, as costroid/cost_source and in the comment: lower-case letters,
-      digits and single hyphens.
-    default: infrastructure
+      digits and single hyphens. Empty names it after the format: infrastructure for focus and
+      for infrastructure-plan, hcp-terraform for hcp-terraform.
+    default: ""
   infrastructure-optional:
     description: >-
-      true lets infrastructure-file be absent, as on a fork's pull request whose estimator step
-      did not run: no rows are added, the step does not fail, and the comment says the estimate is
-      not available and why.
+      true lets infrastructure-file or infrastructure-plan be absent, as on a fork's pull request
+      whose plan step did not run, and lets a plan that cannot be read or priced pass: no rows are
+      added, the step does not fail, and the comment says the estimate is not available and why.
     default: "false"
+  infrastructure-plan:
+    description: >-
+      For stages run, read and all, the change's Terraform or OpenTofu plan: a saved plan file, as
+      terraform plan -out writes it, or its terraform show -json output. The action prices the
+      plan's resources from AWS's and Azure's public price lists, and from Google Cloud's with an API
+      key in COSTROID_GCP_API_KEY, and their rows join the agent's as infrastructure-file's do. A
+      saved plan is read with terraform show -json, or tofu show -json, in its own directory, where
+      init ran. Name infrastructure-file or this, not both. Empty reads none. docs/infrastructure.md
+      describes it.
+    default: ""
+  infrastructure-prices:
+    description: >-
+      With infrastructure-plan, where its prices come from: build, which builds only the prices the
+      plan needs from each provider's price list and keeps them in the Actions cache for the day, or
+      the path of a bundle costroid prices build wrote, for a runner that reaches no price list.
+      Without COSTROID_GCP_API_KEY, Google Cloud's prices are set aside and the comment says so. A
+      pull request reads the prices its own earlier runs or its base branch kept, and builds the rest.
+      docs/infrastructure.md says when a build runs.
+    default: build
 
 outputs:
   cost:
@@ -212,7 +250,7 @@ runs:
   using: composite
   steps:
     - id: costroid
-      uses: Costroid/costroid/action@29118a8b07775c07c253860ab3e69c2e945eda7c # v1.0.0-alpha.48
+      uses: Costroid/costroid/action@67752874099d10a972b777877f13bafcbb6a5167 # v1.0.0-alpha.49
       with:
         stage: ${{ inputs.stage }}
         version: ${{ inputs.version }}
@@ -242,5 +280,9 @@ runs:
         post-review: ${{ inputs.post-review }}
         receipts: ${{ inputs.receipts }}
         infrastructure-file: ${{ inputs.infrastructure-file }}
+        infrastructure-format: ${{ inputs.infrastructure-format }}
+        infrastructure-currency: ${{ inputs.infrastructure-currency }}
         infrastructure-source: ${{ inputs.infrastructure-source }}
         infrastructure-optional: ${{ inputs.infrastructure-optional }}
+        infrastructure-plan: ${{ inputs.infrastructure-plan }}
+        infrastructure-prices: ${{ inputs.infrastructure-prices }}
