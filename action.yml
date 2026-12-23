@@ -192,9 +192,10 @@ inputs:
     description: >-
       For stages run, read, estimate and all, the change's Terraform or OpenTofu plan: a saved
       plan file, as terraform plan -out writes it, or its terraform show -json output. Or the
-      JSON of az deployment group what-if --no-pretty-print, for Bicep and ARM, of aws
-      cloudformation describe-change-set --include-property-values, for CloudFormation, SAM
-      and the CDK, or of pulumi preview --json --show-sames, for Pulumi. The action
+      redacted plan of HCP Terraform, in the directory of its .tf files. Or the JSON of az
+      deployment group what-if --no-pretty-print, for Bicep and ARM, of aws cloudformation
+      describe-change-set --include-property-values, for CloudFormation, SAM and the CDK, or
+      of pulumi preview --json --show-sames, for Pulumi. The action
       prices the plan's resources from AWS's and Azure's public price lists, and from Google
       Cloud's with an API key in COSTROID_GCP_API_KEY, and their rows join the agent's as
       infrastructure-file's do. A saved plan is read with terraform show -json, or tofu show
@@ -279,7 +280,7 @@ runs:
   using: composite
   steps:
     - id: costroid
-      uses: Costroid/costroid/action@5bd7de2780e5ceaf8519d94c09479d3130afcff5 # v1.0.0-alpha.52
+      uses: Costroid/costroid/action@2ab2799e658d04f8f63e42e5935016fc7f029d6b # v1.0.0-alpha.53
       with:
         stage: ${{ inputs.stage }}
         version: ${{ inputs.version }}
