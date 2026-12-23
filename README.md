@@ -1,8 +1,8 @@
 # Costroid cost check
 
-Costroid is the cost check for pull requests, for teams that run Claude Code, Codex or another AI coding agent in CI. It runs the agent under a cap, or reads what a `claude-code-action` run cost, records the cost per token class as FOCUS rows, and posts the figure on the pull request. This action is `Costroid/costroid/action` at the commit of `v1.0.0-alpha.50`, with the same inputs and outputs.
+Costroid is the cost check for pull requests, for teams that run Claude Code, Codex or another AI coding agent in CI. It runs the agent under a cap, or reads what a `claude-code-action` run cost, records the cost per token class as FOCUS rows, and posts the figure on the pull request. This action is `Costroid/costroid/action` at the commit of `v1.0.0-alpha.51`, with the same inputs and outputs.
 
-Newest release: [`v1.0.0-alpha.50`](https://github.com/Costroid/costroid/releases/tag/v1.0.0-alpha.50), at Costroid commit `e199559117c60e65f04aaea3e658b1aff26c89a6`. The Marketplace's version menu can name an older release until this one is published there. [The commit to pin](#the-commit-to-pin) says which commit runs this one.
+Newest release: [`v1.0.0-alpha.51`](https://github.com/Costroid/costroid/releases/tag/v1.0.0-alpha.51), at Costroid commit `39da4fe1ab1244fca64bbffae656568816c7c8de`. The Marketplace's version menu can name an older release until this one is published there. [The commit to pin](#the-commit-to-pin) says which commit runs this one.
 
 ## What a pull request gets
 
@@ -10,13 +10,13 @@ Each pull request gets one check, `costroid`, and one comment. The comment's fir
 
 > Within budget, by the job's own figures: this run cost USD 0.0391529 at list (Measured) of the USD 5.00 run budget. Nothing outside the job checked the figures, so the check is neutral.
 
-A neutral check is grey and blocks no merge. It is never green, because the agent's own job wrote the figures. [The glossary](https://github.com/Costroid/costroid/blob/v1.0.0-alpha.50/docs/glossary.md) explains the comment's words.
+A neutral check is grey and blocks no merge. It is never green, because the agent's own job wrote the figures. [The glossary](https://github.com/Costroid/costroid/blob/v1.0.0-alpha.51/docs/glossary.md) explains the comment's words.
 
-The figure equals the `total_cost_usd` the run itself reported. [The recording's notes](https://github.com/Costroid/costroid/blob/v1.0.0-alpha.50/cmd/costroid/demo/README.md) say how its rows were read, and [the whole comment](https://github.com/Costroid/costroid/blob/v1.0.0-alpha.50/docs/comment-example.md) is what Costroid renders from them. `costroid demo` prints it.
+The figure equals the `total_cost_usd` the run itself reported. [The recording's notes](https://github.com/Costroid/costroid/blob/v1.0.0-alpha.51/cmd/costroid/demo/README.md) say how its rows were read, and [the whole comment](https://github.com/Costroid/costroid/blob/v1.0.0-alpha.51/docs/comment-example.md) is what Costroid renders from them. `costroid demo` prints it.
 
 ## Outputs
 
-The `report` stage sets `cost`, `currency`, `cost_basis`, `enforcement_grade`, `conclusion`, `check_run_id`, `catalog_version`, the token counts `tokens_input_uncached`, `tokens_cache_read`, `tokens_cache_write` and `tokens_output`, and `result`, the whole result as one line of JSON. [docs/agents.md](https://github.com/Costroid/costroid/blob/v1.0.0-alpha.50/docs/agents.md) describes the result.
+The `report` stage sets `cost`, `currency`, `cost_basis`, `enforcement_grade`, `conclusion`, `check_run_id`, `catalog_version`, the token counts `tokens_input_uncached`, `tokens_cache_read`, `tokens_cache_write` and `tokens_output`, and `result`, the whole result as one line of JSON. [docs/agents.md](https://github.com/Costroid/costroid/blob/v1.0.0-alpha.51/docs/agents.md) describes the result.
 
 ## Run Claude Code under a budget
 
@@ -24,11 +24,11 @@ The `report` stage sets `cost`, `currency`, `cost_basis`, `enforcement_grade`, `
 2. Copy the workflow below to `.github/workflows/costroid.yml`, on a new branch.
 3. Open a pull request.
 
-Each push to the pull request runs the agent again, with a cap of USD 5 for each run. [The Codex recipe](https://github.com/Costroid/costroid/blob/v1.0.0-alpha.50/recipes/github-codex.yml) runs Codex the same way.
+Each push to the pull request runs the agent again, with a cap of USD 5 for each run. [The Codex recipe](https://github.com/Costroid/costroid/blob/v1.0.0-alpha.51/recipes/github-codex.yml) runs Codex the same way.
 
-The comment shows the cost alone. [`post-review`](https://github.com/Costroid/costroid/blob/v1.0.0-alpha.50/docs/review.md) posts the agent's review too. A first comment reads "No budget set", until `costroid.yml` on the default branch sets [`policy.run_budget_usd`](https://github.com/Costroid/costroid/blob/v1.0.0-alpha.50/docs/configuration.md).
+The comment shows the cost alone. [`post-review`](https://github.com/Costroid/costroid/blob/v1.0.0-alpha.51/docs/review.md) posts the agent's review too. A first comment reads "No budget set", until `costroid.yml` on the default branch sets [`policy.run_budget_usd`](https://github.com/Costroid/costroid/blob/v1.0.0-alpha.51/docs/configuration.md).
 
-From the root of your repository, `costroid init github --agent claude` writes this workflow to `.github/workflows/costroid.yml`, once [`costroid` is installed](https://github.com/Costroid/costroid/blob/v1.0.0-alpha.50/docs/install.md). Pasted as it stands, it runs as well:
+From the root of your repository, `costroid init github --agent claude` writes this workflow to `.github/workflows/costroid.yml`, once [`costroid` is installed](https://github.com/Costroid/costroid/blob/v1.0.0-alpha.51/docs/install.md). Pasted as it stands, it runs as well:
 
 ```yaml
 # Runs Claude Code on a pull request under a cap, then reports what it cost.
@@ -89,7 +89,7 @@ jobs:
           HEAD: ${{ github.event.pull_request.head.sha }}
         run: git diff "$BASE...$HEAD" > pull-request.diff
       - name: Run Claude Code under the budget
-        uses: Costroid/costroid/action@e199559117c60e65f04aaea3e658b1aff26c89a6 # v1.0.0-alpha.50
+        uses: Costroid/costroid/action@39da4fe1ab1244fca64bbffae656568816c7c8de # v1.0.0-alpha.51
         env:
           OTEL_LOG_USER_PROMPTS: "0"
           OTEL_LOG_ASSISTANT_RESPONSES: "0"
@@ -140,7 +140,7 @@ jobs:
     permissions:
       id-token: write
     steps:
-      - uses: Costroid/costroid/action@e199559117c60e65f04aaea3e658b1aff26c89a6 # v1.0.0-alpha.50
+      - uses: Costroid/costroid/action@39da4fe1ab1244fca64bbffae656568816c7c8de # v1.0.0-alpha.51
         with:
           stage: ingest
           ingest-url: ${{ vars.COSTROID_INGEST_URL }}
@@ -162,7 +162,7 @@ jobs:
       contents: read
       pull-requests: write
     steps:
-      - uses: Costroid/costroid/action@e199559117c60e65f04aaea3e658b1aff26c89a6 # v1.0.0-alpha.50
+      - uses: Costroid/costroid/action@39da4fe1ab1244fca64bbffae656568816c7c8de # v1.0.0-alpha.51
         with:
           stage: report
           # A skipped agent job then reads as skipped, not as a run with no rows.
@@ -176,7 +176,7 @@ Add two blocks to the workflow you have. `costroid init github --agent claude-co
 ```yaml
 - name: Read what the run cost
   if: always() && steps.claude.outputs.execution_file != ''
-  uses: Costroid/costroid/action@e199559117c60e65f04aaea3e658b1aff26c89a6 # v1.0.0-alpha.50
+  uses: Costroid/costroid/action@39da4fe1ab1244fca64bbffae656568816c7c8de # v1.0.0-alpha.51
   with:
     stage: read
     execution-file: ${{ steps.claude.outputs.execution_file }}
@@ -196,22 +196,22 @@ report:
     contents: read
     pull-requests: write
   steps:
-    - uses: Costroid/costroid/action@e199559117c60e65f04aaea3e658b1aff26c89a6 # v1.0.0-alpha.50
+    - uses: Costroid/costroid/action@39da4fe1ab1244fca64bbffae656568816c7c8de # v1.0.0-alpha.51
       with:
         stage: report
         agent-result: ${{ needs.review.result }}
 ```
 
-Your step keeps its prompt and its review, and no new secret is needed. Costroid did not start the run. When your step's `claude_args` holds `--max-budget-usd` and the read step is given the same figure, the comment's grade reads `agent-flag`; otherwise it reads `none`. [docs/existing-workflow.md](https://github.com/Costroid/costroid/blob/v1.0.0-alpha.50/docs/existing-workflow.md) shows a whole workflow with both blocks.
+Your step keeps its prompt and its review, and no new secret is needed. Costroid did not start the run. When your step's `claude_args` holds `--max-budget-usd` and the read step is given the same figure, the comment's grade reads `agent-flag`; otherwise it reads `none`. [docs/existing-workflow.md](https://github.com/Costroid/costroid/blob/v1.0.0-alpha.51/docs/existing-workflow.md) shows a whole workflow with both blocks.
 
 ## The commit to pin
 
-The workflows above call `Costroid/costroid/action` at `e199559117c60e65f04aaea3e658b1aff26c89a6`, the commit of Costroid's `v1.0.0-alpha.50`. The action installs only the release its own commit belongs to, and checks it by its signature, so it needs no version, no checksum and no account.
+The workflows above call `Costroid/costroid/action` at `39da4fe1ab1244fca64bbffae656568816c7c8de`, the commit of Costroid's `v1.0.0-alpha.51`. The action installs only the release its own commit belongs to, and checks it by its signature, so it needs no version, no checksum and no account.
 
-To call this listing's action, `Costroid/costroid-action`, in their place, pin it to the full commit of this listing's tag `v1.0.0-alpha.50`, not to Costroid's. [The tag's release notes](https://github.com/Costroid/costroid-action/releases/tag/v1.0.0-alpha.50) name that commit and show a step that calls it. This command prints it too, as the first field of its one line:
+To call this listing's action, `Costroid/costroid-action`, in their place, pin it to the full commit of this listing's tag `v1.0.0-alpha.51`, not to Costroid's. [The tag's release notes](https://github.com/Costroid/costroid-action/releases/tag/v1.0.0-alpha.51) name that commit and show a step that calls it. This command prints it too, as the first field of its one line:
 
 ```sh
-git ls-remote https://github.com/Costroid/costroid-action 'refs/tags/v1.0.0-alpha.50^{}'
+git ls-remote https://github.com/Costroid/costroid-action 'refs/tags/v1.0.0-alpha.51^{}'
 ```
 
 ## Everything else
