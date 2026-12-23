@@ -11,11 +11,14 @@ inputs:
     description: >-
       run installs and runs the agent, then keeps its rows as an artifact. read reads the
       execution file of a claude-code-action run that already ended, then keeps its rows the same
-      way. ingest sends those rows to a ledger, to Costroid Platform, or to both. report posts the
-      check and the comment. all does run and report in one job, which gives the agent's job the
-      report's permissions, so the recipes never use it. install installs costroid and does
-      nothing else, so a later step can run it, as the fork follow-up recipe does. It has no
-      default, and an empty stage fails the step with the list of stages.
+      way. estimate runs and reads no agent: it prices infrastructure-plan, or reads
+      infrastructure-file, and keeps those rows the same way. ingest sends those rows to a ledger,
+      to Costroid Platform, or to both. report posts the check and the comment. all does run and
+      report in one job, which gives the agent's job the report's permissions, so the recipes
+      never use it. install installs costroid and does nothing else, so a later step can run it,
+      as the fork follow-up recipe does. It has no default, and an empty stage fails the step with
+      the list of stages. Stage run also needs prompt, budget-usd, api-key and
+      minimum-agent-version.
     required: true
   version:
     description: >-
@@ -45,13 +48,15 @@ inputs:
     description: claude or codex.
     default: claude
   prompt:
-    description: The prompt. Never build it from pull request text or from a comment.
+    description: >-
+      Needed for stage run. The agent's prompt. Never build it from pull request text or from a
+      comment.
     default: ""
   agent-args:
     description: Extra arguments for the agent, one per line.
     default: ""
   minimum-agent-version:
-    description: The lowest agent version this run accepts.
+    description: Needed for stage run. The lowest agent version this run accepts, such as 2.1.316.
     default: ""
   agent-version:
     description: >-
@@ -61,9 +66,9 @@ inputs:
     default: ""
   budget-usd:
     description: >-
-      The run's budget in USD. For stage read, the cap the claude-code-action step gave Claude
-      Code as --max-budget-usd in its claude_args. Leave it empty with codex-home: codex-action
-      takes no cap, and the read stage refuses one.
+      Needed for stage run. The run's cap in USD, such as "5". For stage read, the cap the
+      claude-code-action step gave Claude Code as --max-budget-usd in its claude_args. Leave it
+      empty with codex-home: codex-action takes no cap, and the read stage refuses one.
     default: ""
   execution-file:
     description: For stage read, the execution_file output of the claude-code-action step.
@@ -87,7 +92,9 @@ inputs:
       log. A public repository's log is public, so leave it false there.
     default: "false"
   api-key:
-    description: The provider key. It reaches the agent's step and no other.
+    description: >-
+      Needed for stage run. The provider key, from a secret. It reaches the agent's step and no
+      other.
     default: ""
   billing-account:
     description: >-
@@ -103,8 +110,9 @@ inputs:
   agent-result:
     description: >-
       For stage report, the result of the agent's job, as needs.<job>.result gives it. skipped
-      makes the report say the agent did not run on the pull request, in place of a report
-      with no rows. Empty tells the report nothing.
+      makes the report say the agent did not run on the pull request, in place of a report with no
+      rows. none says the workflow runs no agent, so the report opens with the infrastructure
+      estimate. Empty tells the report nothing.
     default: ""
   ingest-url:
     description: The ledger's rows endpoint.
@@ -151,10 +159,10 @@ inputs:
     default: "false"
   infrastructure-file:
     description: >-
-      For stages run, read and all, a file that an earlier step of the job wrote: the workflow's
-      own estimate of the change's infrastructure, in the format infrastructure-format names. Its
-      rows join the agent's before the rows are kept, with the basis estimate, and the comment
-      states them apart from the agent's figure. Empty reads none. docs/infrastructure.md
+      For stages run, read, estimate and all, a file that an earlier step of the job wrote: the
+      workflow's own estimate of the change's infrastructure, in the format infrastructure-format
+      names. Its rows join the agent's before the rows are kept, with the basis estimate, and the
+      comment states them apart from the agent's figure. Empty reads none. docs/infrastructure.md
       describes the file.
     default: ""
   infrastructure-format:
@@ -182,13 +190,16 @@ inputs:
     default: "false"
   infrastructure-plan:
     description: >-
-      For stages run, read and all, the change's Terraform or OpenTofu plan: a saved plan file, as
-      terraform plan -out writes it, or its terraform show -json output. The action prices the
-      plan's resources from AWS's and Azure's public price lists, and from Google Cloud's with an API
-      key in COSTROID_GCP_API_KEY, and their rows join the agent's as infrastructure-file's do. A
-      saved plan is read with terraform show -json, or tofu show -json, in its own directory, where
-      init ran. Name infrastructure-file or this, not both. Empty reads none. docs/infrastructure.md
-      describes it.
+      For stages run, read, estimate and all, the change's Terraform or OpenTofu plan: a saved
+      plan file, as terraform plan -out writes it, or its terraform show -json output. Or the
+      JSON of az deployment group what-if --no-pretty-print, for Bicep and ARM, of aws
+      cloudformation describe-change-set --include-property-values, for CloudFormation, SAM
+      and the CDK, or of pulumi preview --json --show-sames, for Pulumi. The action
+      prices the plan's resources from AWS's and Azure's public price lists, and from Google
+      Cloud's with an API key in COSTROID_GCP_API_KEY, and their rows join the agent's as
+      infrastructure-file's do. A saved plan is read with terraform show -json, or tofu show
+      -json, in its own directory, where init ran. Name infrastructure-file or this, not both.
+      Empty reads none. docs/infrastructure.md describes it.
     default: ""
   infrastructure-prices:
     description: >-
@@ -250,7 +261,7 @@ runs:
   using: composite
   steps:
     - id: costroid
-      uses: Costroid/costroid/action@67752874099d10a972b777877f13bafcbb6a5167 # v1.0.0-alpha.49
+      uses: Costroid/costroid/action@e199559117c60e65f04aaea3e658b1aff26c89a6 # v1.0.0-alpha.50
       with:
         stage: ${{ inputs.stage }}
         version: ${{ inputs.version }}
