@@ -114,6 +114,14 @@ inputs:
       rows. none says the workflow runs no agent, so the report opens with the infrastructure
       estimate. Empty tells the report nothing.
     default: ""
+  agent-branch:
+    description: >-
+      For stage report, the branch the agent made in a run that an issue starts, as the agent's
+      job hands on claude-code-action's output branch_name. No pull request exists yet, so the
+      report puts the check on the branch's newest commit, and the pull request that somebody
+      opens from it has the check already. A run on a pull request does not read it. Empty
+      reports no run that an issue starts.
+    default: ""
   ingest-url:
     description: The ledger's rows endpoint.
     default: ""
@@ -206,19 +214,21 @@ inputs:
     default: ""
   infrastructure-project:
     description: >-
-      For stage estimate with infrastructure-plan, the name of the plan's project, such as its
-      directory, in a workflow whose jobs plan several. The comment names it beside each
-      resource. The job's rows are kept as an artifact of its own, so jobs that run at the same
-      moment keep theirs apart, and the report and ingest jobs then need plan-result. Empty is for
-      a workflow with one plan.
+      For stage estimate with infrastructure-plan or manifests-after, the name of the plan's project, such as its
+      directory, in a workflow whose jobs plan several, or plan beside an agent's job. The
+      comment names it beside each resource. The job's rows are kept as an artifact of its own, so
+      jobs that run at the same moment keep theirs apart, and the report and ingest jobs then need
+      plan-result. Where infrastructure-plan is a directory, each plan's path names its project, and
+      this name only keeps the job's rows apart. Empty is for a workflow with one plan and no
+      agent.
     default: ""
   plan-result:
     description: >-
-      For stages report and ingest of a workflow that runs no agent, the result of the job whose
-      steps set infrastructure-project, as needs.<job>.result gives it. The stage then reads the
-      rows of every project. With any result but success the comment says that a plan is missing,
-      also where the job ended before it could keep anything. Empty reads the one artifact of a
-      workflow with one plan.
+      For stages report and ingest, the result of the job whose steps set infrastructure-project,
+      as needs.<job>.result gives it. The stage then reads the rows of every project, and those of
+      the agent's job where there is one. With any result but success the comment says that a plan
+      is missing, also where the job ended before it could keep anything. Empty reads the one
+      artifact of a workflow with one job that keeps rows.
     default: ""
   infrastructure-prices:
     description: >-
@@ -229,6 +239,22 @@ inputs:
       pull request reads the prices its own earlier runs or its base branch kept, and builds the rest.
       docs/infrastructure.md says when a build runs.
     default: build
+  manifests-before:
+    description: >-
+      With manifests-after, the Kubernetes manifests of the base commit, in the same form. A
+      deployment that has none here is a new one.
+    default: ""
+  manifests-after:
+    description: >-
+      For stages run, read, estimate and all, the Kubernetes manifests of the change, as an earlier
+      step printed them with helm template or kustomize build: a file, or a directory with one
+      file for each deployment, such as production.yaml, whose name the comment gives it. The
+      comment says how much more or less CPU and memory the pods ask for. Where kubernetes in
+      costroid.yml states the cluster's region, it prices volumes, load balancers and the pods of
+      EKS Fargate and GKE Autopilot, and where that names a node, it says what the room is worth.
+      The manifests stay on the runner, and only sizes, counts and names are kept. It stands alone
+      or beside infrastructure-plan. Empty reads none. docs/infrastructure.md describes it.
+    default: ""
 
 outputs:
   cost:
@@ -280,7 +306,7 @@ runs:
   using: composite
   steps:
     - id: costroid
-      uses: Costroid/costroid/action@2ab2799e658d04f8f63e42e5935016fc7f029d6b # v1.0.0-alpha.53
+      uses: Costroid/costroid/action@48e1f151bf48d2a25f5da483623d073fe774aebc # v1.0.0-alpha.64
       with:
         stage: ${{ inputs.stage }}
         version: ${{ inputs.version }}
@@ -302,6 +328,7 @@ runs:
         credential: ${{ inputs.credential }}
         github-token: ${{ inputs.github-token }}
         agent-result: ${{ inputs.agent-result }}
+        agent-branch: ${{ inputs.agent-branch }}
         ingest-url: ${{ inputs.ingest-url }}
         ingest-audience: ${{ inputs.ingest-audience }}
         platform-url: ${{ inputs.platform-url }}
@@ -318,3 +345,5 @@ runs:
         infrastructure-project: ${{ inputs.infrastructure-project }}
         plan-result: ${{ inputs.plan-result }}
         infrastructure-prices: ${{ inputs.infrastructure-prices }}
+        manifests-before: ${{ inputs.manifests-before }}
+        manifests-after: ${{ inputs.manifests-after }}
