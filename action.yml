@@ -306,7 +306,7 @@ runs:
   using: composite
   steps:
     - id: costroid
-      uses: Costroid/costroid/action@2dff00a75c4abcc1f3ae8d29ab36b9605ddb1281 # v1.0.0-alpha.69
+      uses: Costroid/costroid/action@9da204980361fcdaea4560d56e445f6d05f60991 # v1.0.0-alpha.73
       with:
         stage: ${{ inputs.stage }}
         version: ${{ inputs.version }}
